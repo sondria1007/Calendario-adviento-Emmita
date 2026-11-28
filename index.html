@@ -1,398 +1,777 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Calendario de adviento</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  color-scheme:light;
-  --bg:#eaf1f6; --ink:#16283d; --muted:#4d6176;
-  --door:#1f5a52; --door2:#2b7a6e; --door-ink:#fff7e0;
-  --gold:#b8821a; --inside:#fff8e6; --inside-ink:#3b2a10;
-  --open:#d9e4ea; --focus:#b8821a;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --bg:#0e1b2e; --ink:#f3ecd8; --muted:#a8b7c8;
-    --door:#a62b3c; --door2:#c13a4c; --door-ink:#fff4d6;
-    --gold:#f0c35a; --inside:#1a2b44; --inside-ink:#f3ecd8;
-    --open:#16253b; --focus:#f0c35a;
-  }
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#0e1b2e; --ink:#f3ecd8; --muted:#a8b7c8;
-  --door:#a62b3c; --door2:#c13a4c; --door-ink:#fff4d6;
-  --gold:#f0c35a; --inside:#1a2b44; --inside-ink:#f3ecd8;
-  --open:#16253b; --focus:#f0c35a;
-}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:1.05rem;line-height:1.55;min-height:100vh}
-main{max-width:980px;margin:0 auto;padding:2.5rem 1.25rem 3rem}
-header{text-align:center;margin-bottom:2rem}
-h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(2.4rem,8vw,4.6rem);line-height:1;margin:0 0 .6rem;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:0 auto;max-width:34rem}
-.status{margin:1.2rem 0 0;font-weight:600;color:var(--gold)}
-.tools{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
-button{font:inherit;cursor:pointer}
-.tool{background:transparent;color:var(--ink);border:1.5px solid var(--muted);border-radius:999px;padding:.45rem 1rem}
-.tool:hover{border-color:var(--gold)}
-.tool[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
-button:focus-visible,.door:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.9rem;list-style:none;padding:0;margin:0}
-.cell{perspective:600px}
-.door{position:relative;width:100%;aspect-ratio:1/1.1;border:0;padding:0;border-radius:10px 10px 4px 4px;background:linear-gradient(160deg,var(--door2),var(--door));color:var(--door-ink);font-family:Fraunces,Georgia,serif;font-weight:800;font-size:2.4rem;transform-origin:left center;transition:transform .6s cubic-bezier(.3,.7,.2,1);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--door-ink) 25%,transparent)}
-.door .n{display:block}
-.door .lock{position:absolute;right:.5rem;bottom:.4rem;font-size:.95rem;opacity:.85}
-.door::after{content:"";position:absolute;left:.55rem;top:50%;width:.55rem;height:.55rem;border-radius:50%;background:var(--gold)}
-.cell.open .door{transform:rotateY(-105deg)}
-.cell{position:relative;border-radius:10px;background:var(--open)}
-.cell .peek{position:absolute;inset:0;display:grid;place-items:center;font-size:2.2rem;pointer-events:none}
-.cell.locked .door{filter:saturate(.55) brightness(.9);cursor:not-allowed}
-.cell.shake .door{animation:shake .4s}
-@keyframes shake{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
-.cell.open{cursor:pointer}
-.cell.open .door{pointer-events:none}
-.cell.open{outline:none}
-.again{position:absolute;inset:0;border:0;background:transparent;border-radius:10px}
-dialog{border:0;border-radius:16px;padding:0;max-width:min(30rem,92vw);background:var(--inside);color:var(--inside-ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
-dialog::backdrop{background:rgba(5,10,20,.6)}
-.card{padding:2rem 1.75rem 1.5rem;text-align:center}
-.card .day{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:3.2rem;color:var(--gold);line-height:1}
-.card .emoji{font-size:2.6rem;margin:.3rem 0}
-.card h2{font-family:Fraunces,Georgia,serif;font-size:1.5rem;margin:.2rem 0 .6rem}
-.card p{margin:0 0 1.2rem;max-width:36ch;margin-inline:auto}
-.close{background:var(--gold);color:var(--bg);border:0;border-radius:999px;padding:.55rem 1.4rem;font-weight:600}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .close{color:#fff}}
-footer{text-align:center;color:var(--muted);margin-top:2.2rem;font-size:.95rem}
-@media (prefers-reduced-motion:reduce){.door{transition:none}.cell.shake .door{animation:none}}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calendario de adviento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eaf1f6;
+      --ink: #16283d;
+      --muted: #4d6176;
+      --door: #1f5a52;
+      --door2: #2b7a6e;
+      --door-ink: #fff7e0;
+      --gold: #b8821a;
+      --inside: #fff8e6;
+      --inside-ink: #3b2a10;
+      --open: #d9e4ea;
+      --focus: #b8821a;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-.big{margin:1.6rem 0 0}
-.bigdoor{position:relative;display:block;width:100%;min-height:210px;border:0;border-radius:16px;background:linear-gradient(150deg,var(--gold),color-mix(in srgb,var(--gold) 60%,var(--door)));color:var(--bg);font-family:Fraunces,Georgia,serif;font-weight:800;text-align:center;box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--bg) 25%,transparent)}
-.bigdoor .num{display:block;font-size:clamp(7rem,28vw,12rem);line-height:.95}
-.bigdoor .lbl{display:block;font-family:Nunito,sans-serif;font-weight:600;font-size:1.05rem;margin-top:-.4rem;padding-bottom:1rem}
-.bigdoor.locked{filter:saturate(.5) brightness(.92);cursor:not-allowed}
-.bigdoor.shake{animation:shake .4s}
-.bigdoor.opened{background:var(--open);color:var(--gold);box-shadow:inset 0 0 0 4px var(--gold)}
-.card p,.card .txt{white-space:pre-line;text-align:center}
-.link{display:inline-block;margin:0 0 1.2rem;color:var(--gold);font-weight:600}
-body.editing .owner-only[hidden]{display:none}
-.ed{padding:1.5rem;display:grid;gap:.7rem}
-.ed h2{margin:0;font-family:Fraunces,Georgia,serif}
-.ed label{display:grid;gap:.25rem;font-weight:600;font-size:.95rem}
-.ed input,.ed textarea{font:inherit;padding:.55rem .7rem;border-radius:8px;border:1.5px solid var(--muted);background:transparent;color:var(--inside-ink)}
-.ed textarea{min-height:9rem;resize:vertical}
-.row{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
-.ghost{background:transparent;color:var(--inside-ink);border:1.5px solid var(--muted);border-radius:999px;padding:.5rem 1.2rem}
-body.editing .door::before{content:"✎";position:absolute;left:.5rem;top:.35rem;font-size:1rem;font-family:Nunito,sans-serif}
-.note{font-size:.9rem;color:var(--muted);text-align:center;margin:.4rem 0 0}
-</style>
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0e1b2e;
+        --ink: #f3ecd8;
+        --muted: #a8b7c8;
+        --door: #a62b3c;
+        --door2: #c13a4c;
+        --door-ink: #fff4d6;
+        --gold: #f0c35a;
+        --inside: #1a2b44;
+        --inside-ink: #f3ecd8;
+        --open: #16253b;
+        --focus: #f0c35a;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0e1b2e;
+      --ink: #f3ecd8;
+      --muted: #a8b7c8;
+      --door: #a62b3c;
+      --door2: #c13a4c;
+      --door-ink: #fff4d6;
+      --gold: #f0c35a;
+      --inside: #1a2b44;
+      --inside-ink: #f3ecd8;
+      --open: #16253b;
+      --focus: #f0c35a;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Nunito, system-ui, sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.55;
+      min-height: 100vh
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3rem
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem
+    }
+
+    h1 {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 800;
+      font-size: clamp(2.4rem, 8vw, 4.6rem);
+      line-height: 1;
+      margin: 0 0 .6rem;
+      letter-spacing: -.01em
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0 auto;
+      max-width: 34rem
+    }
+
+    .status {
+      margin: 1.2rem 0 0;
+      font-weight: 600;
+      color: var(--gold)
+    }
+
+    .tools {
+      display: flex;
+      gap: .6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1rem
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer
+    }
+
+    .tool {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--muted);
+      border-radius: 999px;
+      padding: .45rem 1rem
+    }
+
+    .tool:hover {
+      border-color: var(--gold)
+    }
+
+    .tool[aria-pressed="true"] {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--bg)
+    }
+
+    button:focus-visible,
+    .door:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: .9rem;
+      list-style: none;
+      padding: 0;
+      margin: 0
+    }
+
+    .cell {
+      perspective: 600px
+    }
+
+    .door {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1/1.1;
+      border: 0;
+      padding: 0;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(160deg, var(--door2), var(--door));
+      color: var(--door-ink);
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 800;
+      font-size: 2.4rem;
+      transform-origin: left center;
+      transition: transform .6s cubic-bezier(.3, .7, .2, 1);
+      box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--door-ink) 25%, transparent)
+    }
+
+    .door .n {
+      display: block
+    }
+
+    .door .lock {
+      position: absolute;
+      right: .5rem;
+      bottom: .4rem;
+      font-size: .95rem;
+      opacity: .85
+    }
+
+    .door::after {
+      content: "";
+      position: absolute;
+      left: .55rem;
+      top: 50%;
+      width: .55rem;
+      height: .55rem;
+      border-radius: 50%;
+      background: var(--gold)
+    }
+
+    .cell.open .door {
+      transform: rotateY(-105deg)
+    }
+
+    .cell {
+      position: relative;
+      border-radius: 10px;
+      background: var(--open)
+    }
+
+    .cell .peek {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 2.2rem;
+      pointer-events: none
+    }
+
+    .cell.locked .door {
+      filter: saturate(.55) brightness(.9);
+      cursor: not-allowed
+    }
+
+    .cell.shake .door {
+      animation: shake .4s
+    }
+
+    @keyframes shake {
+      25% {
+        transform: rotate(-2deg)
+      }
+
+      75% {
+        transform: rotate(2deg)
+      }
+    }
+
+    .cell.open {
+      cursor: pointer
+    }
+
+    .cell.open .door {
+      pointer-events: none
+    }
+
+    .cell.open {
+      outline: none
+    }
+
+    .again {
+      position: absolute;
+      inset: 0;
+      border: 0;
+      background: transparent;
+      border-radius: 10px
+    }
+
+    dialog {
+      border: 0;
+      border-radius: 16px;
+      padding: 0;
+      max-width: min(30rem, 92vw);
+      background: var(--inside);
+      color: var(--inside-ink);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .4)
+    }
+
+    dialog::backdrop {
+      background: rgba(5, 10, 20, .6)
+    }
+
+    .card {
+      padding: 2rem 1.75rem 1.5rem;
+      text-align: center
+    }
+
+    .card .day {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 800;
+      font-size: 3.2rem;
+      color: var(--gold);
+      line-height: 1
+    }
+
+    .card .emoji {
+      font-size: 2.6rem;
+      margin: .3rem 0
+    }
+
+    .card h2 {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 1.5rem;
+      margin: .2rem 0 .6rem
+    }
+
+    .card p {
+      margin: 0 0 1.2rem;
+      max-width: 36ch;
+      margin-inline: auto
+    }
+
+    .close {
+      background: var(--gold);
+      color: var(--bg);
+      border: 0;
+      border-radius: 999px;
+      padding: .55rem 1.4rem;
+      font-weight: 600
+    }
+
+    @media (prefers-color-scheme:light) {
+      :root:not([data-theme="dark"]) .close {
+        color: #fff
+      }
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 2.2rem;
+      font-size: .95rem
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .door {
+        transition: none
+      }
+
+      .cell.shake .door {
+        animation: none
+      }
+    }
+
+    .big {
+      margin: 1.6rem 0 0
+    }
+
+    .bigdoor {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 210px;
+      border: 0;
+      border-radius: 16px;
+      background: linear-gradient(150deg, var(--gold), color-mix(in srgb, var(--gold) 60%, var(--door)));
+      color: var(--bg);
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--bg) 25%, transparent)
+    }
+
+    .bigdoor .num {
+      display: block;
+      font-size: clamp(7rem, 28vw, 12rem);
+      line-height: .95
+    }
+
+    .bigdoor .lbl {
+      display: block;
+      font-family: Nunito, sans-serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-top: -.4rem;
+      padding-bottom: 1rem
+    }
+
+    .bigdoor.locked {
+      filter: saturate(.5) brightness(.92);
+      cursor: not-allowed
+    }
+
+    .bigdoor.shake {
+      animation: shake .4s
+    }
+
+    .bigdoor.opened {
+      background: var(--open);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 4px var(--gold)
+    }
+
+    .card p,
+    .card .txt {
+      white-space: pre-line;
+      text-align: center
+    }
+
+    .link {
+      display: inline-block;
+      margin: 0 0 1.2rem;
+      color: var(--gold);
+      font-weight: 600
+    }
+
+    body.editing .owner-only[hidden] {
+      display: none
+    }
+
+    .ed {
+      padding: 1.5rem;
+      display: grid;
+      gap: .7rem
+    }
+
+    .ed h2 {
+      margin: 0;
+      font-family: Fraunces, Georgia, serif
+    }
+
+    .ed label {
+      display: grid;
+      gap: .25rem;
+      font-weight: 600;
+      font-size: .95rem
+    }
+
+    .ed input,
+    .ed textarea {
+      font: inherit;
+      padding: .55rem .7rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--muted);
+      background: transparent;
+      color: var(--inside-ink)
+    }
+
+    .ed textarea {
+      min-height: 9rem;
+      resize: vertical
+    }
+
+    .row {
+      display: flex;
+      gap: .6rem;
+      justify-content: flex-end;
+      flex-wrap: wrap
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--inside-ink);
+      border: 1.5px solid var(--muted);
+      border-radius: 999px;
+      padding: .5rem 1.2rem
+    }
+
+    body.editing .door::before {
+      content: "✎";
+      position: absolute;
+      left: .5rem;
+      top: .35rem;
+      font-size: 1rem;
+      font-family: Nunito, sans-serif
+    }
+
+    .note {
+      font-size: .9rem;
+      color: var(--muted);
+      text-align: center;
+      margin: .4rem 0 0
+    }
+  </style>
 </head>
+
 <body>
-<main>
-  <header>
-    <h1 id="ttl">Calendario de adviento</h1>
-    <p class="sub" id="sub"></p>
-    <p class="status" id="status" aria-live="polite"></p>
-  </header>
-  <ol class="grid" id="grid"></ol>
-  <div class="big" id="big"></div>
-  <footer>Las puertas se abren desde el 1 de diciembre, cada una en su día. La grande, el 25.</footer>
-</main>
+  <main>
+    <header>
+      <h1 id="ttl">Calendario de adviento</h1>
+      <p class="sub" id="sub"></p>
+      <p class="status" id="status" aria-live="polite"></p>
+    </header>
+    <ol class="grid" id="grid"></ol>
+    <div class="big" id="big"></div>
+    <footer>Las puertas se abren desde el 1 de diciembre, cada una en su día. La grande, el 25.</footer>
+  </main>
 
-<dialog id="dlg" aria-labelledby="dt">
-  <div class="card">
-    <div class="day" id="dd"></div>
-    <div class="emoji" id="de" aria-hidden="true"></div>
-    <h2 id="dt"></h2>
-    <p id="dp"></p>
-    <a class="link" id="dl" target="_blank" rel="noopener noreferrer" hidden></a><br>
-    <button class="close" id="dc">Cerrar</button>
-  </div>
-</dialog>
+  <dialog id="dlg" aria-labelledby="dt">
+    <div class="card">
+      <div class="day" id="dd"></div>
+      <div class="emoji" id="de" aria-hidden="true"></div>
+      <h2 id="dt"></h2>
+      <p id="dp"></p>
+      <a class="link" id="dl" target="_blank" rel="noopener noreferrer" hidden></a><br>
+      <button class="close" id="dc">Cerrar</button>
+    </div>
+  </dialog>
 
-<script>
-/* ============================================================
-   CONTENIDO: edita aquí tus textos.
-   e = emoji · t = título · p = texto o poema (los saltos de línea se respetan)
-   l = enlace opcional (debe empezar por https://) · ll = texto del botón del enlace
-   El primer elemento de "days" es el día 1 y el último (el 25) es la puerta grande.
-   ============================================================ */
-const STATE = {
-  "meta": {
-    "title": "25 días pensando en ti",
-    "sub": "Un detallito al día, porque me haces mucha ilusión."
-  },
-  "days": [
-    {
-      "e": "🎄",
-      "t": "Una cosita para ti",
-      "p": "He hecho este calendario porque me apetecía tener un detallito contigo durante diciembre. No sabía muy bien cómo hacerlo, pero sí tenía claro que quería que cada día tuvieses algo que te sacase una sonrisa. Así que nada, bienvenida a mis 25 tonterías favoritas.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "👀",
-      "t": "Esos ojitos",
-      "p": "No sé si te lo digo suficiente, pero tienes unos ojos preciosos. Y lo peor es que cada vez que pienso en ti se me viene tu mirada a la cabeza. Un poco injusto que alguien pueda tener esa facilidad para distraerme.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🎧",
-      "t": "Una canción para ti",
-      "p": "Hoy te dejo una canción. Escúchala cuando tengas un ratito y acuérdate de mí, aunque sea solo durante lo que dura. La he elegido porque tiene algo que me recuerda a ti.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "📝",
-      "t": "Mini test: ¿cuánto me conoces?",
-      "p": "A ver qué tal se te da esto. 1) ¿Qué es lo primero que me llamó la atención de ti? 2) ¿Qué plan elegiría contigo: peli, paseo o quedarnos hablando horas? 3) ¿Qué crees que hago cuando me llega un mensaje tuyo? 4) ¿Qué canción crees que te dedicaría? Luego me das tus respuestas, que hay examen.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "💭",
-      "t": "Un momento favorito",
-      "p": "Uno de mis momentos favoritos contigo es cualquiera de esos en los que empezamos hablando de una tontería y, sin darnos cuenta, llevamos un buen rato. Me gusta esa facilidad que tenemos para alargar una conversación.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "😂",
-      "t": "Tu misión de hoy",
-      "p": "Tu misión es mandarme el meme más absurdo que encuentres hoy. No hace falta que tenga sentido, de hecho cuanto menos sentido tenga más posibilidades tiene de ganar. El jurado soy yo y soy bastante fácil de convencer.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🎙️",
-      "t": "Una nota de voz",
-      "p": "Hoy no toca leer mucho: quiero que escuches mi voz. Te he dejado una nota de audio para contarte algo que por escrito pierde la gracia. Y sí, probablemente me dé un poco de vergüenza, pero ya está hecho.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🫂",
-      "t": "Vale por un abrazo",
-      "p": "Este vale se puede canjear por un abrazo largo, de esos en los que no hay ninguna prisa por separarse. No tiene fecha de caducidad y, si hace falta, incluye repetición.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🤫",
-      "t": "Una confesión",
-      "p": "Confieso que a veces me quedo mirando el móvil esperando que seas tú. Y cuando aparece tu nombre se me pone una sonrisa bastante tonta. No sé qué clase de poder tienes, pero podrías usarlo con responsabilidad.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "☕",
-      "t": "Tú eliges el plan",
-      "p": "Hoy tienes el mando: eliges nuestro próximo plan. Puede ser tomar algo, dar un paseo, ver una peli o simplemente estar juntos sin hacer absolutamente nada. Yo pongo las ganas; tú eliges el resto.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "📸",
-      "t": "Una foto especial",
-      "p": "Te dejo una foto que quería compartir contigo. No tiene por qué ser la mejor foto del mundo; lo especial es que hoy quería que tuvieses un trocito de mi día.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🎲",
-      "t": "Dos verdades y una mentira",
-      "p": "Vamos a jugar: te voy a decir tres cosas y tienes que adivinar cuál es mentira. 1) Me gusta hablar contigo incluso cuando no tenemos nada que contar. 2) Alguna vez he releído una conversación nuestra. 3) No me pongo nervioso cuando estoy contigo. Cuando adivines, te cuento la respuesta.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "💗",
-      "t": "13 cosas que me gustan de ti",
-      "p": "1) Tu mirada. 2) Tu sonrisa. 3) Tu forma de hablar. 4) Tu sentido del humor. 5) Cómo cuentas las cosas. 6) Tu manera de ser. 7) Lo fácil que haces hablar contigo. 8) Tus ocurrencias. 9) Tu voz. 10) Que me sorprendas. 11) Que me hagas reír. 12) Que seas tú. 13) Y que cada día encuentre alguna cosa más.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🍿",
-      "t": "Una peli pendiente",
-      "p": "Queda oficialmente pendiente una tarde de peli contigo. Manta, algo para picar y discutir durante diez minutos qué ponemos para acabar eligiendo cualquier cosa. Aunque siendo sincero, creo que me distraería bastante de la película.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🫶",
-      "t": "Me acuerdo de esto",
-      "p": "Me acuerdo de cuando me dijiste que tenía el pelo suave y sedoso. Puede parecer una tontería, pero me hizo gracia y se me quedó grabado. Supongo que esas pequeñas cosas también cuentan cuando alguien te importa.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🌷",
-      "t": "Un cumplido sin trampa",
-      "p": "Me gusta cómo eres cuando no intentas impresionar a nadie. Cuando simplemente estás siendo tú, hablando de cualquier cosa o riéndote por una tontería. Creo que ahí es donde más bonita me pareces.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🗺️",
-      "t": "Un plan que me gustaría vivir",
-      "p": "Me gustaría perderme contigo por algún sitio bonito, sin mirar demasiado la hora, parar a tomar algo y acabar hablando de cualquier cosa. No hace falta que sea un plan enorme; si es contigo, ya tiene bastante.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🎵",
-      "t": "Si fueras una canción",
-      "p": "Si tuviese que elegir una canción para describirte, seguramente no sabría decidirme por una sola. Pero sí sé que hay canciones que ahora escucho y me hacen pensar en ti. Y eso antes no me pasaba.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "📱",
-      "t": "Un mensaje para cuando...",
-      "p": "Guárdate esto para un día regulero: no tienes que estar bien todo el rato, ni tenerlo todo claro. Si hoy se te hace cuesta arriba, aquí tienes a alguien que quiere escucharte, distraerte o simplemente acompañarte un rato.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "✨",
-      "t": "Tres cosas que quiero hacer contigo",
-      "p": "1) Ver las luces de Navidad contigo. 2) Tener una de esas conversaciones que empiezan de noche y se alargan muchísimo. 3) Abrazarte sin estar pensando en cuándo toca despedirse. De momento esas tres; ya iremos ampliando la lista.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🙃",
-      "t": "Una pregunta importante",
-      "p": "Si pudiésemos escaparnos ahora mismo a cualquier sitio durante un día, ¿a dónde me llevarías? Puedes elegir playa, montaña, una ciudad o un sitio inventado. Eso sí, me tienes que llevar contigo.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "💌",
-      "t": "Lo que quizá no te digo",
-      "p": "Me haces ilusión. Mucha. Me gusta conocerte, descubrir detalles tuyos y tener ganas de contarte cosas que me pasan. No sé exactamente qué nombre ponerle a todo esto, pero sí sé que me gusta lo que está pasando contigo.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "🎟️",
-      "t": "Vale por una cita",
-      "p": "Canjeable por una cita elegida entre los dos: algo rico, un paseo, una tarde de peli o cualquier plan que nos apetezca. Condiciones: venir con ganas de pasarlo bien y aceptar que seguramente quiera alargar un poquito el momento.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "⏳",
-      "t": "Mañana es el día",
-      "p": "Ya casi hemos llegado al final. Espero que este calendario te haya sacado alguna sonrisa y que no te hayas cansado de mis tonterías. Mañana te he guardado algo un poquito más especial. No hagas trampas y no abras antes de tiempo.",
-      "l": "",
-      "ll": ""
-    },
-    {
-      "e": "❤️",
-      "t": "Lo que quería decirte",
-      "p": "Si has llegado hasta aquí, ya te has comido mis 25 días de cursilería, bromas y alguna que otra vergüenza. Quería hacer algo distinto para ti porque me haces mucha ilusión y porque me encanta la idea de poder sorprenderte, aunque sea con pequeños detalles.\n\nMe gusta hablar contigo, me gusta cómo me haces sentir y me gusta pensar en todos los planes que todavía nos quedan por vivir. No sé qué nos traerá el tiempo, pero ahora mismo tengo muchas ganas de seguir descubriéndote, de verte, de abrazarte y de crear recuerdos contigo.\n\nGracias por aparecer y hacer que diciembre tenga un poquito más de sentido. Feliz Navidad, preciosa. ❤️",
-      "l": "",
-      "ll": ""
+  <script>
+    /* ============================================================
+       CONTENIDO: edita aquí tus textos.
+       e = emoji · t = título · p = texto o poema (los saltos de línea se respetan)
+       l = enlace opcional (debe empezar por https://) · ll = texto del botón del enlace
+       El primer elemento de "days" es el día 1 y el último (el 25) es la puerta grande.
+       ============================================================ */
+    const STATE = {
+      "meta": {
+        "title": "25 días pensando en ti",
+        "sub": "Un detallito al día, porque me haces mucha ilusión."
+      },
+      "days": [
+        {
+          "e": "🎄",
+          "t": "Una cosita para ti",
+          "p": "He hecho este calendario porque me apetecía tener un detallito contigo durante diciembre. No sabía muy bien cómo hacerlo, pero sí tenía claro que quería que cada día tuvieses algo que te sacase una sonrisa. Así que nada, bienvenida a mis 25 tonterías favoritas.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "👀",
+          "t": "Esos ojitos",
+          "p": "No sé si te lo digo suficiente, pero tienes unos ojos preciosos. Y lo peor es que cada vez que pienso en ti se me viene tu mirada a la cabeza. Un poco injusto que alguien pueda tener esa facilidad para distraerme.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🎧",
+          "t": "Una canción para ti",
+          "p": "Hoy te dejo una canción. Escúchala cuando tengas un ratito y acuérdate de mí, aunque sea solo durante lo que dura. La he elegido porque tiene algo que me recuerda a ti.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "📝",
+          "t": "Mini test: ¿cuánto me conoces?",
+          "p": "A ver qué tal se te da esto. 1) ¿Qué es lo primero que me llamó la atención de ti? 2) ¿Qué plan elegiría contigo: peli, paseo o quedarnos hablando horas? 3) ¿Qué crees que hago cuando me llega un mensaje tuyo? 4) ¿Qué canción crees que te dedicaría? Luego me das tus respuestas, que hay examen.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "💭",
+          "t": "Un momento favorito",
+          "p": "Uno de mis momentos favoritos contigo es cualquiera de esos en los que empezamos hablando de una tontería y, sin darnos cuenta, llevamos un buen rato. Me gusta esa facilidad que tenemos para alargar una conversación.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "😂",
+          "t": "Tu misión de hoy",
+          "p": "Tu misión es mandarme el meme más absurdo que encuentres hoy. No hace falta que tenga sentido, de hecho cuanto menos sentido tenga más posibilidades tiene de ganar. El jurado soy yo y soy bastante fácil de convencer.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🎙️",
+          "t": "Una nota de voz",
+          "p": "Hoy no toca leer mucho: quiero que escuches mi voz. Te he dejado una nota de audio para contarte algo que por escrito pierde la gracia. Y sí, probablemente me dé un poco de vergüenza, pero ya está hecho.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🫂",
+          "t": "Vale por un abrazo",
+          "p": "Este vale se puede canjear por un abrazo largo, de esos en los que no hay ninguna prisa por separarse. No tiene fecha de caducidad y, si hace falta, incluye repetición.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🤫",
+          "t": "Una confesión",
+          "p": "Confieso que a veces me quedo mirando el móvil esperando que seas tú. Y cuando aparece tu nombre se me pone una sonrisa bastante tonta. No sé qué clase de poder tienes, pero podrías usarlo con responsabilidad.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "☕",
+          "t": "Tú eliges el plan",
+          "p": "Hoy tienes el mando: eliges nuestro próximo plan. Puede ser tomar algo, dar un paseo, ver una peli o simplemente estar juntos sin hacer absolutamente nada. Yo pongo las ganas; tú eliges el resto.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "📸",
+          "t": "Una foto especial",
+          "p": "Te dejo una foto que quería compartir contigo. No tiene por qué ser la mejor foto del mundo; lo especial es que hoy quería que tuvieses un trocito de mi día.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🎲",
+          "t": "Dos verdades y una mentira",
+          "p": "Vamos a jugar: te voy a decir tres cosas y tienes que adivinar cuál es mentira. 1) Me gusta hablar contigo incluso cuando no tenemos nada que contar. 2) Alguna vez he releído una conversación nuestra. 3) No me pongo nervioso cuando estoy contigo. Cuando adivines, te cuento la respuesta.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "💗",
+          "t": "13 cosas que me gustan de ti",
+          "p": "1) Tu mirada. 2) Tu sonrisa. 3) Tu forma de hablar. 4) Tu sentido del humor. 5) Cómo cuentas las cosas. 6) Tu manera de ser. 7) Lo fácil que haces hablar contigo. 8) Tus ocurrencias. 9) Tu voz. 10) Que me sorprendas. 11) Que me hagas reír. 12) Que seas tú. 13) Y que cada día encuentre alguna cosa más.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🍿",
+          "t": "Una peli pendiente",
+          "p": "Queda oficialmente pendiente una tarde de peli contigo. Manta, algo para picar y discutir durante diez minutos qué ponemos para acabar eligiendo cualquier cosa. Aunque siendo sincero, creo que me distraería bastante de la película.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🫶",
+          "t": "Me acuerdo de esto",
+          "p": "Me acuerdo de cuando me dijiste que tenía el pelo suave y sedoso. Puede parecer una tontería, pero me hizo gracia y se me quedó grabado. Supongo que esas pequeñas cosas también cuentan cuando alguien te importa.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🌷",
+          "t": "Un cumplido sin trampa",
+          "p": "Me gusta cómo eres cuando no intentas impresionar a nadie. Cuando simplemente estás siendo tú, hablando de cualquier cosa o riéndote por una tontería. Creo que ahí es donde más bonita me pareces.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🗺️",
+          "t": "Un plan que me gustaría vivir",
+          "p": "Me gustaría perderme contigo por algún sitio bonito, sin mirar demasiado la hora, parar a tomar algo y acabar hablando de cualquier cosa. No hace falta que sea un plan enorme; si es contigo, ya tiene bastante.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🎵",
+          "t": "Si fueras una canción",
+          "p": "Si tuviese que elegir una canción para describirte, seguramente no sabría decidirme por una sola. Pero sí sé que hay canciones que ahora escucho y me hacen pensar en ti. Y eso antes no me pasaba.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "📱",
+          "t": "Un mensaje para cuando...",
+          "p": "Guárdate esto para un día regulero: no tienes que estar bien todo el rato, ni tenerlo todo claro. Si hoy se te hace cuesta arriba, aquí tienes a alguien que quiere escucharte, distraerte o simplemente acompañarte un rato.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "✨",
+          "t": "Tres cosas que quiero hacer contigo",
+          "p": "1) Ver las luces de Navidad contigo. 2) Tener una de esas conversaciones que empiezan de noche y se alargan muchísimo. 3) Abrazarte sin estar pensando en cuándo toca despedirse. De momento esas tres; ya iremos ampliando la lista.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🙃",
+          "t": "Una pregunta importante",
+          "p": "Si pudiésemos escaparnos ahora mismo a cualquier sitio durante un día, ¿a dónde me llevarías? Puedes elegir playa, montaña, una ciudad o un sitio inventado. Eso sí, me tienes que llevar contigo.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "💌",
+          "t": "Lo que quizá no te digo",
+          "p": "Me haces ilusión. Mucha. Me gusta conocerte, descubrir detalles tuyos y tener ganas de contarte cosas que me pasan. No sé exactamente qué nombre ponerle a todo esto, pero sí sé que me gusta lo que está pasando contigo.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "🎟️",
+          "t": "Vale por una cita",
+          "p": "Canjeable por una cita elegida entre los dos: algo rico, un paseo, una tarde de peli o cualquier plan que nos apetezca. Condiciones: venir con ganas de pasarlo bien y aceptar que seguramente quiera alargar un poquito el momento.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "⏳",
+          "t": "Mañana es el día",
+          "p": "Ya casi hemos llegado al final. Espero que este calendario te haya sacado alguna sonrisa y que no te hayas cansado de mis tonterías. Mañana te he guardado algo un poquito más especial. No hagas trampas y no abras antes de tiempo.",
+          "l": "",
+          "ll": ""
+        },
+        {
+          "e": "❤️",
+          "t": "Lo que quería decirte",
+          "p": "Si has llegado hasta aquí, ya te has comido mis 25 días de cursilería, bromas y alguna que otra vergüenza. Quería hacer algo distinto para ti porque me haces mucha ilusión y porque me encanta la idea de poder sorprenderte, aunque sea con pequeños detalles.\n\nMe gusta hablar contigo, me gusta cómo me haces sentir y me gusta pensar en todos los planes que todavía nos quedan por vivir. No sé qué nos traerá el tiempo, pero ahora mismo tengo muchas ganas de seguir descubriéndote, de verte, de abrazarte y de crear recuerdos contigo.\n\nGracias por aparecer y hacer que diciembre tenga un poquito más de sentido. Feliz Navidad, preciosa. ❤️",
+          "l": "",
+          "ll": ""
+        }
+      ]
+    };
+
+    /* Para probar antes del 1 de diciembre, añade ?prueba al final de la dirección. */
+    const TEST = new URLSearchParams(location.search).has("prueba");
+
+    const KEY = "adviento-abiertas";
+    const $ = id => document.getElementById(id);
+    const grid = $("grid"), big = $("big"), dlg = $("dlg");
+    let opened = [];
+    /* Para cerrar todas las puertas en tu móvil u ordenador, abre la página con ?reset al final. */
+    if (new URLSearchParams(location.search).has("reset")) {
+      try { localStorage.removeItem(KEY); } catch (e) { }
     }
-  ]
-};
+    try { opened = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) { } }
 
-/* Para probar antes del 1 de diciembre, añade ?prueba al final de la dirección. */
-const TEST = new URLSearchParams(location.search).has("prueba");
+    const YEAR = 2026; /* año del calendario */
 
-const KEY = "adviento-abiertas";
-const $ = id => document.getElementById(id);
-const grid = $("grid"), big = $("big"), dlg = $("dlg");
-let opened = [];
-/* Para cerrar todas las puertas en tu móvil u ordenador, abre la página con ?reset al final. */
-if (new URLSearchParams(location.search).has("reset")) {
-  try { localStorage.removeItem(KEY); } catch (e) {}
-}
-try { opened = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} }
-
-function maxDay() {
-  if (TEST) return 25;
-  const d = new Date();
-  return d.getMonth() === 11 ? Math.min(d.getDate(), 25) : 0;
-}
-function updateStatus() {
-  const s = $("status"), d = new Date();
-  if (TEST) { s.textContent = ""; return; }
-  if (d.getMonth() === 11) {
-    const day = d.getDate();
-    s.textContent = day <= 25 ? `Hoy es ${day} de diciembre. Ya puedes abrir hasta la puerta ${day}.` : "El calendario ha terminado. ¡Feliz Navidad!";
-  } else {
-    const t = new Date(d.getFullYear(), 11, 1);
-    const diff = Math.ceil((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
-    s.textContent = diff > 0 ? `Faltan ${diff} ${diff === 1 ? "día" : "días"} para la primera puerta.` : "El calendario ha terminado. ¡Feliz Navidad!";
-  }
-}
-const order = [7,19,2,14,23,5,11,17,0,21,9,3,15,12,20,6,1,18,10,22,4,16,8,13].filter(i => i < 24);
-
-function render() {
-  $("ttl").textContent = STATE.meta.title;
-  $("sub").textContent = STATE.meta.sub;
-  document.title = STATE.meta.title;
-  grid.innerHTML = ""; big.innerHTML = "";
-  const mx = maxDay();
-  order.forEach(i => {
-    const n = i + 1, isOpen = opened.includes(n), locked = n > mx;
-    const li = document.createElement("li");
-    li.className = "cell" + (isOpen ? " open" : "") + (locked ? " locked" : "");
-    const pk = document.createElement("span");
-    pk.className = "peek"; pk.setAttribute("aria-hidden", "true"); pk.textContent = STATE.days[i].e;
-    li.appendChild(pk);
-    const b = document.createElement("button");
-    b.className = "door";
-    b.innerHTML = `<span class="n">${n}</span>` + (locked ? '<span class="lock" aria-hidden="true">🔒</span>' : "");
-    b.setAttribute("aria-label", locked ? `Puerta ${n}, todavía cerrada` : isOpen ? `Puerta ${n}, abierta` : `Abrir puerta ${n}`);
-    b.addEventListener("click", () => press(n, li));
-    li.appendChild(b);
-    if (isOpen) {
-      const a = document.createElement("button");
-      a.className = "again"; a.setAttribute("aria-label", `Ver sorpresa del día ${n}`);
-      a.addEventListener("click", () => show(n));
-      li.appendChild(a);
+    function maxDay() {
+      if (TEST) return 25;
+      const d = new Date();
+      if (d < new Date(YEAR, 11, 1)) return 0;
+      if (d.getFullYear() > YEAR || d.getDate() > 25) return 25;
+      return d.getDate();
     }
-    grid.appendChild(li);
-  });
-  const b = document.createElement("button");
-  const isOpen = opened.includes(25), locked = 25 > mx;
-  b.className = "bigdoor" + (locked ? " locked" : "") + (isOpen ? " opened" : "");
-  b.innerHTML = `<span class="num">25</span><span class="lbl">${locked ? "🔒 Se abre el día de Navidad" : isOpen ? STATE.days[24].e + " Ver mi regalo" : "Ábreme"}</span>`;
-  b.setAttribute("aria-label", "Puerta 25");
-  b.addEventListener("click", () => press(25, b));
-  big.appendChild(b);
-}
-function press(n, el) {
-  if (n > maxDay()) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); return; }
-  if (!opened.includes(n)) { opened.push(n); save(); if (el.classList.contains("cell")) el.classList.add("open"); }
-  show(n);
-}
-function show(n) {
-  const g = STATE.days[n - 1];
-  $("dd").textContent = n; $("de").textContent = g.e; $("dt").textContent = g.t; $("dp").textContent = g.p;
-  const a = $("dl");
-  if (g.l && /^https:\/\//i.test(g.l)) { a.href = g.l; a.textContent = g.ll || "Abrir enlace"; a.hidden = false; } else a.hidden = true;
-  setTimeout(() => { if (!dlg.open) dlg.showModal(); render(); }, 350);
-}
-$("dc").addEventListener("click", () => dlg.close());
-dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-updateStatus(); render();
-</script>
+    function updateStatus() {
+      const s = $("status"), d = new Date();
+      if (TEST) { s.textContent = ""; return; }
+      const mx = maxDay();
+      if (mx === 0) {
+        const diff = Math.ceil((new Date(YEAR, 11, 1) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+        s.textContent = `Faltan ${diff} ${diff === 1 ? "día" : "días"} para la primera puerta.`;
+      } else if (d.getFullYear() > YEAR || d.getDate() > 25) {
+        s.textContent = "¡Feliz Navidad! Ya están todas las puertas abiertas para cuando quieras volver a verlas.";
+      } else {
+        s.textContent = `Hoy es ${mx} de diciembre. Ya puedes abrir hasta la puerta ${mx}.`;
+      }
+    }
+
+    const order = [7, 19, 2, 14, 23, 5, 11, 17, 0, 21, 9, 3, 15, 12, 20, 6, 1, 18, 10, 22, 4, 16, 8, 13].filter(i => i < 24);
+
+    function render() {
+      $("ttl").textContent = STATE.meta.title;
+      $("sub").textContent = STATE.meta.sub;
+      document.title = STATE.meta.title;
+      grid.innerHTML = ""; big.innerHTML = "";
+      const mx = maxDay();
+      order.forEach(i => {
+        const n = i + 1, isOpen = opened.includes(n), locked = n > mx;
+        const li = document.createElement("li");
+        li.className = "cell" + (isOpen ? " open" : "") + (locked ? " locked" : "");
+        const pk = document.createElement("span");
+        pk.className = "peek"; pk.setAttribute("aria-hidden", "true"); pk.textContent = STATE.days[i].e;
+        li.appendChild(pk);
+        const b = document.createElement("button");
+        b.className = "door";
+        b.innerHTML = `<span class="n">${n}</span>` + (locked ? '<span class="lock" aria-hidden="true">🔒</span>' : "");
+        b.setAttribute("aria-label", locked ? `Puerta ${n}, todavía cerrada` : isOpen ? `Puerta ${n}, abierta` : `Abrir puerta ${n}`);
+        b.addEventListener("click", () => press(n, li));
+        li.appendChild(b);
+        if (isOpen) {
+          const a = document.createElement("button");
+          a.className = "again"; a.setAttribute("aria-label", `Ver sorpresa del día ${n}`);
+          a.addEventListener("click", () => show(n));
+          li.appendChild(a);
+        }
+        grid.appendChild(li);
+      });
+      const b = document.createElement("button");
+      const isOpen = opened.includes(25), locked = 25 > mx;
+      b.className = "bigdoor" + (locked ? " locked" : "") + (isOpen ? " opened" : "");
+      b.innerHTML = `<span class="num">25</span><span class="lbl">${locked ? "🔒 Se abre el día de Navidad" : isOpen ? STATE.days[24].e + " Ver mi regalo" : "Ábreme"}</span>`;
+      b.setAttribute("aria-label", "Puerta 25");
+      b.addEventListener("click", () => press(25, b));
+      big.appendChild(b);
+    }
+    function press(n, el) {
+      if (n > maxDay()) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); return; }
+      if (!opened.includes(n)) { opened.push(n); save(); if (el.classList.contains("cell")) el.classList.add("open"); }
+      show(n);
+    }
+    function show(n) {
+      const g = STATE.days[n - 1];
+      $("dd").textContent = n; $("de").textContent = g.e; $("dt").textContent = g.t; $("dp").textContent = g.p;
+      const a = $("dl");
+      if (g.l && /^https:\/\//i.test(g.l)) { a.href = g.l; a.textContent = g.ll || "Abrir enlace"; a.hidden = false; } else a.hidden = true;
+      setTimeout(() => { if (!dlg.open) dlg.showModal(); render(); }, 350);
+    }
+    $("dc").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    updateStatus(); render();
+  </script>
 </body>
+
 </html>
