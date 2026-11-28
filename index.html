@@ -1,767 +1,398 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Calendario de adviento</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600&display=swap"
-    rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #eaf1f6;
-      --ink: #16283d;
-      --muted: #4d6176;
-      --door: #1f5a52;
-      --door2: #2b7a6e;
-      --door-ink: #fff7e0;
-      --gold: #b8821a;
-      --inside: #fff8e6;
-      --inside-ink: #3b2a10;
-      --open: #d9e4ea;
-      --focus: #b8821a;
-      box-sizing: border-box;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    @media (prefers-color-scheme:dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --bg: #0e1b2e;
-        --ink: #f3ecd8;
-        --muted: #a8b7c8;
-        --door: #a62b3c;
-        --door2: #c13a4c;
-        --door-ink: #fff4d6;
-        --gold: #f0c35a;
-        --inside: #1a2b44;
-        --inside-ink: #f3ecd8;
-        --open: #16253b;
-        --focus: #f0c35a;
-      }
-    }
-
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #0e1b2e;
-      --ink: #f3ecd8;
-      --muted: #a8b7c8;
-      --door: #a62b3c;
-      --door2: #c13a4c;
-      --door-ink: #fff4d6;
-      --gold: #f0c35a;
-      --inside: #1a2b44;
-      --inside-ink: #f3ecd8;
-      --open: #16253b;
-      --focus: #f0c35a;
-    }
-
-    html {
-      scroll-padding-top: env(safe-area-inset-top, 0px)
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: Nunito, system-ui, sans-serif;
-      font-size: 1.05rem;
-      line-height: 1.55;
-      min-height: 100vh
-    }
-
-    main {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 2.5rem 1.25rem 3rem
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 2rem
-    }
-
-    h1 {
-      font-family: Fraunces, Georgia, serif;
-      font-weight: 800;
-      font-size: clamp(2.4rem, 8vw, 4.6rem);
-      line-height: 1;
-      margin: 0 0 .6rem;
-      letter-spacing: -.01em
-    }
-
-    .sub {
-      color: var(--muted);
-      margin: 0 auto;
-      max-width: 34rem
-    }
-
-    .status {
-      margin: 1.2rem 0 0;
-      font-weight: 600;
-      color: var(--gold)
-    }
-
-    .tools {
-      display: flex;
-      gap: .6rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 1rem
-    }
-
-    button {
-      font: inherit;
-      cursor: pointer
-    }
-
-    .tool {
-      background: transparent;
-      color: var(--ink);
-      border: 1.5px solid var(--muted);
-      border-radius: 999px;
-      padding: .45rem 1rem
-    }
-
-    .tool:hover {
-      border-color: var(--gold)
-    }
-
-    .tool[aria-pressed="true"] {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: var(--bg)
-    }
-
-    button:focus-visible,
-    .door:focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 3px
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      gap: .9rem;
-      list-style: none;
-      padding: 0;
-      margin: 0
-    }
-
-    .cell {
-      perspective: 600px
-    }
-
-    .door {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1/1.1;
-      border: 0;
-      padding: 0;
-      border-radius: 10px 10px 4px 4px;
-      background: linear-gradient(160deg, var(--door2), var(--door));
-      color: var(--door-ink);
-      font-family: Fraunces, Georgia, serif;
-      font-weight: 800;
-      font-size: 2.4rem;
-      transform-origin: left center;
-      transition: transform .6s cubic-bezier(.3, .7, .2, 1);
-      box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--door-ink) 25%, transparent)
-    }
-
-    .door .n {
-      display: block
-    }
-
-    .door .lock {
-      position: absolute;
-      right: .5rem;
-      bottom: .4rem;
-      font-size: .95rem;
-      opacity: .85
-    }
-
-    .door::after {
-      content: "";
-      position: absolute;
-      left: .55rem;
-      top: 50%;
-      width: .55rem;
-      height: .55rem;
-      border-radius: 50%;
-      background: var(--gold)
-    }
-
-    .cell.open .door {
-      transform: rotateY(-105deg)
-    }
-
-    .cell {
-      position: relative;
-      border-radius: 10px;
-      background: var(--open)
-    }
-
-    .cell .peek {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: 2.2rem;
-      pointer-events: none
-    }
-
-    .cell.locked .door {
-      filter: saturate(.55) brightness(.9);
-      cursor: not-allowed
-    }
-
-    .cell.shake .door {
-      animation: shake .4s
-    }
-
-    @keyframes shake {
-      25% {
-        transform: rotate(-2deg)
-      }
-
-      75% {
-        transform: rotate(2deg)
-      }
-    }
-
-    .cell.open {
-      cursor: pointer
-    }
-
-    .cell.open .door {
-      pointer-events: none
-    }
-
-    .cell.open {
-      outline: none
-    }
-
-    .again {
-      position: absolute;
-      inset: 0;
-      border: 0;
-      background: transparent;
-      border-radius: 10px
-    }
-
-    dialog {
-      border: 0;
-      border-radius: 16px;
-      padding: 0;
-      max-width: min(30rem, 92vw);
-      background: var(--inside);
-      color: var(--inside-ink);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, .4)
-    }
-
-    dialog::backdrop {
-      background: rgba(5, 10, 20, .6)
-    }
-
-    .card {
-      padding: 2rem 1.75rem 1.5rem;
-      text-align: center
-    }
-
-    .card .day {
-      font-family: Fraunces, Georgia, serif;
-      font-weight: 800;
-      font-size: 3.2rem;
-      color: var(--gold);
-      line-height: 1
-    }
-
-    .card .emoji {
-      font-size: 2.6rem;
-      margin: .3rem 0
-    }
-
-    .card h2 {
-      font-family: Fraunces, Georgia, serif;
-      font-size: 1.5rem;
-      margin: .2rem 0 .6rem
-    }
-
-    .card p {
-      margin: 0 0 1.2rem;
-      max-width: 36ch;
-      margin-inline: auto
-    }
-
-    .close {
-      background: var(--gold);
-      color: var(--bg);
-      border: 0;
-      border-radius: 999px;
-      padding: .55rem 1.4rem;
-      font-weight: 600
-    }
-
-    @media (prefers-color-scheme:light) {
-      :root:not([data-theme="dark"]) .close {
-        color: #fff
-      }
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      margin-top: 2.2rem;
-      font-size: .95rem
-    }
-
-    @media (prefers-reduced-motion:reduce) {
-      .door {
-        transition: none
-      }
-
-      .cell.shake .door {
-        animation: none
-      }
-    }
-
-    .big {
-      margin: 1.6rem 0 0
-    }
-
-    .bigdoor {
-      position: relative;
-      display: block;
-      width: 100%;
-      min-height: 210px;
-      border: 0;
-      border-radius: 16px;
-      background: linear-gradient(150deg, var(--gold), color-mix(in srgb, var(--gold) 60%, var(--door)));
-      color: var(--bg);
-      font-family: Fraunces, Georgia, serif;
-      font-weight: 800;
-      text-align: center;
-      box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--bg) 25%, transparent)
-    }
-
-    .bigdoor .num {
-      display: block;
-      font-size: clamp(7rem, 28vw, 12rem);
-      line-height: .95
-    }
-
-    .bigdoor .lbl {
-      display: block;
-      font-family: Nunito, sans-serif;
-      font-weight: 600;
-      font-size: 1.05rem;
-      margin-top: -.4rem;
-      padding-bottom: 1rem
-    }
-
-    .bigdoor.locked {
-      filter: saturate(.5) brightness(.92);
-      cursor: not-allowed
-    }
-
-    .bigdoor.shake {
-      animation: shake .4s
-    }
-
-    .bigdoor.opened {
-      background: var(--open);
-      color: var(--gold);
-      box-shadow: inset 0 0 0 4px var(--gold)
-    }
-
-    .card p,
-    .card .txt {
-      white-space: pre-line;
-      text-align: center
-    }
-
-    .link {
-      display: inline-block;
-      margin: 0 0 1.2rem;
-      color: var(--gold);
-      font-weight: 600
-    }
-
-    body.editing .owner-only[hidden] {
-      display: none
-    }
-
-    .ed {
-      padding: 1.5rem;
-      display: grid;
-      gap: .7rem
-    }
-
-    .ed h2 {
-      margin: 0;
-      font-family: Fraunces, Georgia, serif
-    }
-
-    .ed label {
-      display: grid;
-      gap: .25rem;
-      font-weight: 600;
-      font-size: .95rem
-    }
-
-    .ed input,
-    .ed textarea {
-      font: inherit;
-      padding: .55rem .7rem;
-      border-radius: 8px;
-      border: 1.5px solid var(--muted);
-      background: transparent;
-      color: var(--inside-ink)
-    }
-
-    .ed textarea {
-      min-height: 9rem;
-      resize: vertical
-    }
-
-    .row {
-      display: flex;
-      gap: .6rem;
-      justify-content: flex-end;
-      flex-wrap: wrap
-    }
-
-    .ghost {
-      background: transparent;
-      color: var(--inside-ink);
-      border: 1.5px solid var(--muted);
-      border-radius: 999px;
-      padding: .5rem 1.2rem
-    }
-
-    body.editing .door::before {
-      content: "✎";
-      position: absolute;
-      left: .5rem;
-      top: .35rem;
-      font-size: 1rem;
-      font-family: Nunito, sans-serif
-    }
-
-    .note {
-      font-size: .9rem;
-      color: var(--muted);
-      text-align: center;
-      margin: .4rem 0 0
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario de adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#eaf1f6; --ink:#16283d; --muted:#4d6176;
+  --door:#1f5a52; --door2:#2b7a6e; --door-ink:#fff7e0;
+  --gold:#b8821a; --inside:#fff8e6; --inside-ink:#3b2a10;
+  --open:#d9e4ea; --focus:#b8821a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e1b2e; --ink:#f3ecd8; --muted:#a8b7c8;
+    --door:#a62b3c; --door2:#c13a4c; --door-ink:#fff4d6;
+    --gold:#f0c35a; --inside:#1a2b44; --inside-ink:#f3ecd8;
+    --open:#16253b; --focus:#f0c35a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1b2e; --ink:#f3ecd8; --muted:#a8b7c8;
+  --door:#a62b3c; --door2:#c13a4c; --door-ink:#fff4d6;
+  --gold:#f0c35a; --inside:#1a2b44; --inside-ink:#f3ecd8;
+  --open:#16253b; --focus:#f0c35a;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:1.05rem;line-height:1.55;min-height:100vh}
+main{max-width:980px;margin:0 auto;padding:2.5rem 1.25rem 3rem}
+header{text-align:center;margin-bottom:2rem}
+h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(2.4rem,8vw,4.6rem);line-height:1;margin:0 0 .6rem;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 auto;max-width:34rem}
+.status{margin:1.2rem 0 0;font-weight:600;color:var(--gold)}
+.tools{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+button{font:inherit;cursor:pointer}
+.tool{background:transparent;color:var(--ink);border:1.5px solid var(--muted);border-radius:999px;padding:.45rem 1rem}
+.tool:hover{border-color:var(--gold)}
+.tool[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+button:focus-visible,.door:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.9rem;list-style:none;padding:0;margin:0}
+.cell{perspective:600px}
+.door{position:relative;width:100%;aspect-ratio:1/1.1;border:0;padding:0;border-radius:10px 10px 4px 4px;background:linear-gradient(160deg,var(--door2),var(--door));color:var(--door-ink);font-family:Fraunces,Georgia,serif;font-weight:800;font-size:2.4rem;transform-origin:left center;transition:transform .6s cubic-bezier(.3,.7,.2,1);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--door-ink) 25%,transparent)}
+.door .n{display:block}
+.door .lock{position:absolute;right:.5rem;bottom:.4rem;font-size:.95rem;opacity:.85}
+.door::after{content:"";position:absolute;left:.55rem;top:50%;width:.55rem;height:.55rem;border-radius:50%;background:var(--gold)}
+.cell.open .door{transform:rotateY(-105deg)}
+.cell{position:relative;border-radius:10px;background:var(--open)}
+.cell .peek{position:absolute;inset:0;display:grid;place-items:center;font-size:2.2rem;pointer-events:none}
+.cell.locked .door{filter:saturate(.55) brightness(.9);cursor:not-allowed}
+.cell.shake .door{animation:shake .4s}
+@keyframes shake{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.cell.open{cursor:pointer}
+.cell.open .door{pointer-events:none}
+.cell.open{outline:none}
+.again{position:absolute;inset:0;border:0;background:transparent;border-radius:10px}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(30rem,92vw);background:var(--inside);color:var(--inside-ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(5,10,20,.6)}
+.card{padding:2rem 1.75rem 1.5rem;text-align:center}
+.card .day{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:3.2rem;color:var(--gold);line-height:1}
+.card .emoji{font-size:2.6rem;margin:.3rem 0}
+.card h2{font-family:Fraunces,Georgia,serif;font-size:1.5rem;margin:.2rem 0 .6rem}
+.card p{margin:0 0 1.2rem;max-width:36ch;margin-inline:auto}
+.close{background:var(--gold);color:var(--bg);border:0;border-radius:999px;padding:.55rem 1.4rem;font-weight:600}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .close{color:#fff}}
+footer{text-align:center;color:var(--muted);margin-top:2.2rem;font-size:.95rem}
+@media (prefers-reduced-motion:reduce){.door{transition:none}.cell.shake .door{animation:none}}
+
+.big{margin:1.6rem 0 0}
+.bigdoor{position:relative;display:block;width:100%;min-height:210px;border:0;border-radius:16px;background:linear-gradient(150deg,var(--gold),color-mix(in srgb,var(--gold) 60%,var(--door)));color:var(--bg);font-family:Fraunces,Georgia,serif;font-weight:800;text-align:center;box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--bg) 25%,transparent)}
+.bigdoor .num{display:block;font-size:clamp(7rem,28vw,12rem);line-height:.95}
+.bigdoor .lbl{display:block;font-family:Nunito,sans-serif;font-weight:600;font-size:1.05rem;margin-top:-.4rem;padding-bottom:1rem}
+.bigdoor.locked{filter:saturate(.5) brightness(.92);cursor:not-allowed}
+.bigdoor.shake{animation:shake .4s}
+.bigdoor.opened{background:var(--open);color:var(--gold);box-shadow:inset 0 0 0 4px var(--gold)}
+.card p,.card .txt{white-space:pre-line;text-align:center}
+.link{display:inline-block;margin:0 0 1.2rem;color:var(--gold);font-weight:600}
+body.editing .owner-only[hidden]{display:none}
+.ed{padding:1.5rem;display:grid;gap:.7rem}
+.ed h2{margin:0;font-family:Fraunces,Georgia,serif}
+.ed label{display:grid;gap:.25rem;font-weight:600;font-size:.95rem}
+.ed input,.ed textarea{font:inherit;padding:.55rem .7rem;border-radius:8px;border:1.5px solid var(--muted);background:transparent;color:var(--inside-ink)}
+.ed textarea{min-height:9rem;resize:vertical}
+.row{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+.ghost{background:transparent;color:var(--inside-ink);border:1.5px solid var(--muted);border-radius:999px;padding:.5rem 1.2rem}
+body.editing .door::before{content:"✎";position:absolute;left:.5rem;top:.35rem;font-size:1rem;font-family:Nunito,sans-serif}
+.note{font-size:.9rem;color:var(--muted);text-align:center;margin:.4rem 0 0}
+</style>
 </head>
-
 <body>
-  <main>
-    <header>
-      <h1 id="ttl">Calendario de adviento</h1>
-      <p class="sub" id="sub"></p>
-      <p class="status" id="status" aria-live="polite"></p>
-    </header>
-    <ol class="grid" id="grid"></ol>
-    <div class="big" id="big"></div>
-    <footer>Las puertas se abren desde el 1 de diciembre, cada una en su día. La grande, el 25.</footer>
-  </main>
+<main>
+  <header>
+    <h1 id="ttl">Calendario de adviento</h1>
+    <p class="sub" id="sub"></p>
+    <p class="status" id="status" aria-live="polite"></p>
+  </header>
+  <ol class="grid" id="grid"></ol>
+  <div class="big" id="big"></div>
+  <footer>Las puertas se abren desde el 1 de diciembre, cada una en su día. La grande, el 25.</footer>
+</main>
 
-  <dialog id="dlg" aria-labelledby="dt">
-    <div class="card">
-      <div class="day" id="dd"></div>
-      <div class="emoji" id="de" aria-hidden="true"></div>
-      <h2 id="dt"></h2>
-      <p id="dp"></p>
-      <a class="link" id="dl" target="_blank" rel="noopener noreferrer" hidden></a><br>
-      <button class="close" id="dc">Cerrar</button>
-    </div>
-  </dialog>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="card">
+    <div class="day" id="dd"></div>
+    <div class="emoji" id="de" aria-hidden="true"></div>
+    <h2 id="dt"></h2>
+    <p id="dp"></p>
+    <a class="link" id="dl" target="_blank" rel="noopener noreferrer" hidden></a><br>
+    <button class="close" id="dc">Cerrar</button>
+  </div>
+</dialog>
 
-  <script>
-    /* ============================================================
-       CONTENIDO: edita aquí tus textos.
-       e = emoji · t = título · p = texto o poema (los saltos de línea se respetan)
-       l = enlace opcional (debe empezar por https://) · ll = texto del botón del enlace
-       El primer elemento de "days" es el día 1 y el último (el 25) es la puerta grande.
-       ============================================================ */
-    const STATE = {
-      "meta": {
-        "title": "Calendario de adviento",
-        "sub": "Una puerta al día hasta Navidad, hecha especialmente para ti."
-      },
-      "days": [
-        {
-          "e": "🍊",
-          "t": "Una mandarina",
-          "p": "Pela una mandarina despacio y compártela con alguien. Hoy el invierno huele a cítrico.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "📞",
-          "t": "Llama a alguien",
-          "p": "Marca a una persona con la que llevas tiempo sin hablar. Cinco minutos bastan.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🎶",
-          "t": "Lista de villancicos",
-          "p": "Prepara una lista con cinco villancicos y ponla mientras cocinas o recoges.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "✉️",
-          "t": "Una carta a mano",
-          "p": "Escribe una tarjeta corta a alguien querido. Lo escrito a mano siempre se guarda.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🍫",
-          "t": "Chocolate caliente",
-          "p": "Hoy toca una taza de chocolate espeso, con churros si hay suerte.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🌟",
-          "t": "Algo por lo que dar las gracias",
-          "p": "Anota tres cosas buenas que te han pasado esta semana.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🎄",
-          "t": "Un adorno nuevo",
-          "p": "Haz o elige un adorno distinto para el árbol o la mesa.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🧣",
-          "t": "Paseo de invierno",
-          "p": "Sal a caminar media hora con abrigo y sin prisa. Mira las luces.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "📖",
-          "t": "Un cuento corto",
-          "p": "Lee un cuento antes de dormir, en voz alta si puedes.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🍪",
-          "t": "Galletas de mantequilla",
-          "p": "Hornea una tanda de galletas y regala la mitad.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🎁",
-          "t": "Un detalle sin motivo",
-          "p": "Haz un regalo pequeño a alguien que no se lo espera.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🕯️",
-          "t": "Una vela encendida",
-          "p": "Enciende una vela y quédate un rato en silencio. Nada más.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "⛄",
-          "t": "Foto con gorro",
-          "p": "Hazte una foto con gorro, bufanda o jersey navideño. Vale en grupo.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🥜",
-          "t": "Turrón y polvorones",
-          "p": "Prueba un turrón que nunca hayas probado y vota tu favorito.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🎬",
-          "t": "Película de Navidad",
-          "p": "Elige una película clásica y verla con manta y algo de picar.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🤝",
-          "t": "Echa una mano",
-          "p": "Ofrece ayuda a un vecino o dona algo que ya no uses.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🧤",
-          "t": "Quedada de abrigo",
-          "p": "Quedar con un amigo para tomar un café caliente al aire libre.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🎲",
-          "t": "Noche de juegos",
-          "p": "Saca un juego de mesa y jugad una partida sin móviles.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🌲",
-          "t": "Mira el cielo",
-          "p": "Si la noche está despejada, busca tres estrellas y ponles nombre.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🥣",
-          "t": "Receta de familia",
-          "p": "Pide a alguien mayor una receta de casa y apúntala.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "💌",
-          "t": "Mensaje de ánimo",
-          "p": "Envía un mensaje bonito a tres personas distintas.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "☕",
-          "t": "Pausa sin pantalla",
-          "p": "Tómate una hora sin pantallas. Hoy es el día más corto del hemisferio norte.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🧦",
-          "t": "Calcetines nuevos",
-          "p": "Estrena unos calcetines calentitos. Y a otra persona le regalas un par.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🌙",
-          "t": "Nochebuena",
-          "p": "Hoy es la última puerta antes de la Navidad. Mañana te espera la más grande.",
-          "l": "",
-          "ll": ""
-        },
-        {
-          "e": "🎁",
-          "t": "Feliz Navidad",
-          "p": "Este es el regalo grande. Cámbiame por tu poema, tu carta o tu mensaje más especial.",
-          "l": "",
-          "ll": ""
-        }
-      ]
-    };
-
-    /* Para probar antes del 1 de diciembre, añade ?prueba al final de la dirección. */
-    const TEST = new URLSearchParams(location.search).has("prueba");
-
-    const KEY = "adviento-abiertas";
-    const $ = id => document.getElementById(id);
-    const grid = $("grid"), big = $("big"), dlg = $("dlg");
-    let opened = [];
-    try { opened = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { }
-    function save() { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) { } }
-
-    function maxDay() {
-      if (TEST) return 25;
-      const d = new Date();
-      return d.getMonth() === 11 ? Math.min(d.getDate(), 25) : 0;
+<script>
+/* ============================================================
+   CONTENIDO: edita aquí tus textos.
+   e = emoji · t = título · p = texto o poema (los saltos de línea se respetan)
+   l = enlace opcional (debe empezar por https://) · ll = texto del botón del enlace
+   El primer elemento de "days" es el día 1 y el último (el 25) es la puerta grande.
+   ============================================================ */
+const STATE = {
+  "meta": {
+    "title": "Calendario de adviento",
+    "sub": "Una puerta al día hasta Navidad, hecha especialmente para ti."
+  },
+  "days": [
+    {
+      "e": "🍊",
+      "t": "Una mandarina",
+      "p": "Pela una mandarina despacio y compártela con alguien. Hoy el invierno huele a cítrico.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "📞",
+      "t": "Llama a alguien",
+      "p": "Marca a una persona con la que llevas tiempo sin hablar. Cinco minutos bastan.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🎶",
+      "t": "Lista de villancicos",
+      "p": "Prepara una lista con cinco villancicos y ponla mientras cocinas o recoges.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "✉️",
+      "t": "Una carta a mano",
+      "p": "Escribe una tarjeta corta a alguien querido. Lo escrito a mano siempre se guarda.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🍫",
+      "t": "Chocolate caliente",
+      "p": "Hoy toca una taza de chocolate espeso, con churros si hay suerte.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🌟",
+      "t": "Algo por lo que dar las gracias",
+      "p": "Anota tres cosas buenas que te han pasado esta semana.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🎄",
+      "t": "Un adorno nuevo",
+      "p": "Haz o elige un adorno distinto para el árbol o la mesa.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🧣",
+      "t": "Paseo de invierno",
+      "p": "Sal a caminar media hora con abrigo y sin prisa. Mira las luces.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "📖",
+      "t": "Un cuento corto",
+      "p": "Lee un cuento antes de dormir, en voz alta si puedes.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🍪",
+      "t": "Galletas de mantequilla",
+      "p": "Hornea una tanda de galletas y regala la mitad.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🎁",
+      "t": "Un detalle sin motivo",
+      "p": "Haz un regalo pequeño a alguien que no se lo espera.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🕯️",
+      "t": "Una vela encendida",
+      "p": "Enciende una vela y quédate un rato en silencio. Nada más.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "⛄",
+      "t": "Foto con gorro",
+      "p": "Hazte una foto con gorro, bufanda o jersey navideño. Vale en grupo.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🥜",
+      "t": "Turrón y polvorones",
+      "p": "Prueba un turrón que nunca hayas probado y vota tu favorito.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🎬",
+      "t": "Película de Navidad",
+      "p": "Elige una película clásica y verla con manta y algo de picar.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🤝",
+      "t": "Echa una mano",
+      "p": "Ofrece ayuda a un vecino o dona algo que ya no uses.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🧤",
+      "t": "Quedada de abrigo",
+      "p": "Quedar con un amigo para tomar un café caliente al aire libre.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🎲",
+      "t": "Noche de juegos",
+      "p": "Saca un juego de mesa y jugad una partida sin móviles.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🌲",
+      "t": "Mira el cielo",
+      "p": "Si la noche está despejada, busca tres estrellas y ponles nombre.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🥣",
+      "t": "Receta de familia",
+      "p": "Pide a alguien mayor una receta de casa y apúntala.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "💌",
+      "t": "Mensaje de ánimo",
+      "p": "Envía un mensaje bonito a tres personas distintas.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "☕",
+      "t": "Pausa sin pantalla",
+      "p": "Tómate una hora sin pantallas. Hoy es el día más corto del hemisferio norte.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🧦",
+      "t": "Calcetines nuevos",
+      "p": "Estrena unos calcetines calentitos. Y a otra persona le regalas un par.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🌙",
+      "t": "Nochebuena",
+      "p": "Hoy es la última puerta antes de la Navidad. Mañana te espera la más grande.",
+      "l": "",
+      "ll": ""
+    },
+    {
+      "e": "🎁",
+      "t": "Feliz Navidad",
+      "p": "Este es el regalo grande. Cámbiame por tu poema, tu carta o tu mensaje más especial.",
+      "l": "",
+      "ll": ""
     }
-    function updateStatus() {
-      const s = $("status"), d = new Date();
-      if (TEST) { s.textContent = ""; return; }
-      if (d.getMonth() === 11) {
-        const day = d.getDate();
-        s.textContent = day <= 25 ? `Hoy es ${day} de diciembre. Ya puedes abrir hasta la puerta ${day}.` : "El calendario ha terminado. ¡Feliz Navidad!";
-      } else {
-        const t = new Date(d.getFullYear(), 11, 1);
-        const diff = Math.ceil((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
-        s.textContent = diff > 0 ? `Faltan ${diff} ${diff === 1 ? "día" : "días"} para la primera puerta.` : "El calendario ha terminado. ¡Feliz Navidad!";
-      }
-    }
-    const order = [7, 19, 2, 14, 23, 5, 11, 17, 0, 21, 9, 3, 15, 12, 20, 6, 1, 18, 10, 22, 4, 16, 8, 13].filter(i => i < 24);
+  ]
+};
 
-    function render() {
-      $("ttl").textContent = STATE.meta.title;
-      $("sub").textContent = STATE.meta.sub;
-      document.title = STATE.meta.title;
-      grid.innerHTML = ""; big.innerHTML = "";
-      const mx = maxDay();
-      order.forEach(i => {
-        const n = i + 1, isOpen = opened.includes(n), locked = n > mx;
-        const li = document.createElement("li");
-        li.className = "cell" + (isOpen ? " open" : "") + (locked ? " locked" : "");
-        const pk = document.createElement("span");
-        pk.className = "peek"; pk.setAttribute("aria-hidden", "true"); pk.textContent = STATE.days[i].e;
-        li.appendChild(pk);
-        const b = document.createElement("button");
-        b.className = "door";
-        b.innerHTML = `<span class="n">${n}</span>` + (locked ? '<span class="lock" aria-hidden="true">🔒</span>' : "");
-        b.setAttribute("aria-label", locked ? `Puerta ${n}, todavía cerrada` : isOpen ? `Puerta ${n}, abierta` : `Abrir puerta ${n}`);
-        b.addEventListener("click", () => press(n, li));
-        li.appendChild(b);
-        if (isOpen) {
-          const a = document.createElement("button");
-          a.className = "again"; a.setAttribute("aria-label", `Ver sorpresa del día ${n}`);
-          a.addEventListener("click", () => show(n));
-          li.appendChild(a);
-        }
-        grid.appendChild(li);
-      });
-      const b = document.createElement("button");
-      const isOpen = opened.includes(25), locked = 25 > mx;
-      b.className = "bigdoor" + (locked ? " locked" : "") + (isOpen ? " opened" : "");
-      b.innerHTML = `<span class="num">25</span><span class="lbl">${locked ? "🔒 Se abre el día de Navidad" : isOpen ? STATE.days[24].e + " Ver mi regalo" : "Ábreme"}</span>`;
-      b.setAttribute("aria-label", "Puerta 25");
-      b.addEventListener("click", () => press(25, b));
-      big.appendChild(b);
+/* Para probar antes del 1 de diciembre, añade ?prueba al final de la dirección. */
+const TEST = new URLSearchParams(location.search).has("prueba");
+
+const KEY = "adviento-abiertas";
+const $ = id => document.getElementById(id);
+const grid = $("grid"), big = $("big"), dlg = $("dlg");
+let opened = [];
+/* Para cerrar todas las puertas en tu móvil u ordenador, abre la página con ?reset al final. */
+if (new URLSearchParams(location.search).has("reset")) {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+}
+try { opened = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} }
+
+function maxDay() {
+  if (TEST) return 25;
+  const d = new Date();
+  return d.getMonth() === 11 ? Math.min(d.getDate(), 25) : 0;
+}
+function updateStatus() {
+  const s = $("status"), d = new Date();
+  if (TEST) { s.textContent = ""; return; }
+  if (d.getMonth() === 11) {
+    const day = d.getDate();
+    s.textContent = day <= 25 ? `Hoy es ${day} de diciembre. Ya puedes abrir hasta la puerta ${day}.` : "El calendario ha terminado. ¡Feliz Navidad!";
+  } else {
+    const t = new Date(d.getFullYear(), 11, 1);
+    const diff = Math.ceil((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    s.textContent = diff > 0 ? `Faltan ${diff} ${diff === 1 ? "día" : "días"} para la primera puerta.` : "El calendario ha terminado. ¡Feliz Navidad!";
+  }
+}
+const order = [7,19,2,14,23,5,11,17,0,21,9,3,15,12,20,6,1,18,10,22,4,16,8,13].filter(i => i < 24);
+
+function render() {
+  $("ttl").textContent = STATE.meta.title;
+  $("sub").textContent = STATE.meta.sub;
+  document.title = STATE.meta.title;
+  grid.innerHTML = ""; big.innerHTML = "";
+  const mx = maxDay();
+  order.forEach(i => {
+    const n = i + 1, isOpen = opened.includes(n), locked = n > mx;
+    const li = document.createElement("li");
+    li.className = "cell" + (isOpen ? " open" : "") + (locked ? " locked" : "");
+    const pk = document.createElement("span");
+    pk.className = "peek"; pk.setAttribute("aria-hidden", "true"); pk.textContent = STATE.days[i].e;
+    li.appendChild(pk);
+    const b = document.createElement("button");
+    b.className = "door";
+    b.innerHTML = `<span class="n">${n}</span>` + (locked ? '<span class="lock" aria-hidden="true">🔒</span>' : "");
+    b.setAttribute("aria-label", locked ? `Puerta ${n}, todavía cerrada` : isOpen ? `Puerta ${n}, abierta` : `Abrir puerta ${n}`);
+    b.addEventListener("click", () => press(n, li));
+    li.appendChild(b);
+    if (isOpen) {
+      const a = document.createElement("button");
+      a.className = "again"; a.setAttribute("aria-label", `Ver sorpresa del día ${n}`);
+      a.addEventListener("click", () => show(n));
+      li.appendChild(a);
     }
-    function press(n, el) {
-      if (n > maxDay()) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); return; }
-      if (!opened.includes(n)) { opened.push(n); save(); if (el.classList.contains("cell")) el.classList.add("open"); }
-      show(n);
-    }
-    function show(n) {
-      const g = STATE.days[n - 1];
-      $("dd").textContent = n; $("de").textContent = g.e; $("dt").textContent = g.t; $("dp").textContent = g.p;
-      const a = $("dl");
-      if (g.l && /^https:\/\//i.test(g.l)) { a.href = g.l; a.textContent = g.ll || "Abrir enlace"; a.hidden = false; } else a.hidden = true;
-      setTimeout(() => { if (!dlg.open) dlg.showModal(); render(); }, 350);
-    }
-    $("dc").addEventListener("click", () => dlg.close());
-    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-    updateStatus(); render();
-  </script>
+    grid.appendChild(li);
+  });
+  const b = document.createElement("button");
+  const isOpen = opened.includes(25), locked = 25 > mx;
+  b.className = "bigdoor" + (locked ? " locked" : "") + (isOpen ? " opened" : "");
+  b.innerHTML = `<span class="num">25</span><span class="lbl">${locked ? "🔒 Se abre el día de Navidad" : isOpen ? STATE.days[24].e + " Ver mi regalo" : "Ábreme"}</span>`;
+  b.setAttribute("aria-label", "Puerta 25");
+  b.addEventListener("click", () => press(25, b));
+  big.appendChild(b);
+}
+function press(n, el) {
+  if (n > maxDay()) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); return; }
+  if (!opened.includes(n)) { opened.push(n); save(); if (el.classList.contains("cell")) el.classList.add("open"); }
+  show(n);
+}
+function show(n) {
+  const g = STATE.days[n - 1];
+  $("dd").textContent = n; $("de").textContent = g.e; $("dt").textContent = g.t; $("dp").textContent = g.p;
+  const a = $("dl");
+  if (g.l && /^https:\/\//i.test(g.l)) { a.href = g.l; a.textContent = g.ll || "Abrir enlace"; a.hidden = false; } else a.hidden = true;
+  setTimeout(() => { if (!dlg.open) dlg.showModal(); render(); }, 350);
+}
+$("dc").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+updateStatus(); render();
+</script>
 </body>
-
 </html>
