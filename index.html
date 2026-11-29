@@ -465,6 +465,26 @@
       text-align: center;
       margin: .4rem 0 0
     }
+
+    .media {
+      max-width: 100%;
+      border-radius: 10px;
+      margin: 0 0 1.2rem
+    }
+
+    img.media {
+      display: block;
+      margin-inline: auto;
+      max-height: 50vh
+    }
+
+    audio.media {
+      width: 100%
+    }
+
+    .media[hidden] {
+      display: none
+    }
   </style>
 </head>
 
@@ -486,6 +506,8 @@
       <div class="emoji" id="de" aria-hidden="true"></div>
       <h2 id="dt"></h2>
       <p id="dp"></p>
+      <img class="media" id="di" alt="" hidden>
+      <audio class="media" id="da" controls preload="none" hidden></audio>
       <a class="link" id="dl" target="_blank" rel="noopener noreferrer" hidden></a><br>
       <button class="close" id="dc">Cerrar</button>
     </div>
@@ -501,34 +523,35 @@
     const STATE = {
       "meta": {
         "title": "25 días pensando en ti",
-        "sub": "Un detallito al día, porque me haces mucha ilusión."
+        "sub": "Un detallito al día, porque me haces mucha ilusión mi niña."
       },
       "days": [
         {
           "e": "🎄",
-          "t": "Una cosita para ti",
-          "p": "He hecho este calendario porque me apetecía tener un detallito contigo durante diciembre. No sabía muy bien cómo hacerlo, pero sí tenía claro que quería que cada día tuvieses algo que te sacase una sonrisa. Así que nada, bienvenida a mis 25 tonterías favoritas.",
+          "t": "Unas cuantas cositas para ti mi niña",
+          "p": "He hecho este calendario porque me apetecía tener un detallito contigo durante diciembre y así no te olvidas de mi. No sabía muy bien ni que hacer ni cómo hacerlo, pero sí tenía claro que quería que cada día tuvieses algo que te sacase una sonrisa, ademas se que te gustan los calendarios de adviento, así que nada, bienvenida a mis 25 días de tonterías.",
           "l": "",
           "ll": ""
         },
         {
           "e": "👀",
           "t": "Esos ojitos",
-          "p": "No sé si te lo digo suficiente, pero tienes unos ojos preciosos. Y lo peor es que cada vez que pienso en ti se me viene tu mirada a la cabeza. Un poco injusto que alguien pueda tener esa facilidad para distraerme.",
+          "p": "No te lo he dicho mucho la verdad, pero tienes unos ojos preciosos. Y lo peor es que cada vez que pienso en ti se me viene tu mirada a la cabeza. Es un coñazo que cada vez que piense en ti o encienda el movil me quede embobado pensando en tus ojitos y en las ganas de que sean a mi al que miren.",
           "l": "",
           "ll": ""
         },
         {
           "e": "🎧",
           "t": "Una canción para ti",
-          "p": "Hoy te dejo una canción. Escúchala cuando tengas un ratito y acuérdate de mí, aunque sea solo durante lo que dura. La he elegido porque tiene algo que me recuerda a ti.",
+          "p": "Hoy te dejo una canción. Escúchala cuando tengas un ratito y acuérdate de mí, siento que te mereces mas que nadie que te traten como una princesita, pues ya he llegado yo mi niña, no hay cosa que ame mas que a ti.",
+          "audio":"audio/dia3.mp3",
           "l": "",
           "ll": ""
         },
         {
           "e": "📝",
           "t": "Mini test: ¿cuánto me conoces?",
-          "p": "A ver qué tal se te da esto.\n\n1) ¿Qué es lo primero que me llamó la atención de ti?\n2) ¿Qué plan elegiría contigo: peli, paseo o quedarnos hablando horas?\n3) ¿Qué crees que hago cuando me llega un mensaje tuyo?\n4) ¿Qué canción crees que te dedicaría?\n\nLuego me das tus respuestas, que hay examen.",
+          "p": "A ver qué tal se te da esto.\n\n1) ¿Qué es lo primero que me llamó la atención de ti?\n2) ¿Qué plan elegiría contigo: peli, paseo o quedarnos hablando horas?\n3) ¿Qué crees que hago cuando me llega un mensaje tuyo?\n4) ¿Qué canción crees que te dedicaría(ignorando la de ayer ehh)?\n\nLuego me das tus respuestas, que hay examen.",
           "l": "",
           "ll": ""
         },
@@ -764,12 +787,17 @@
     function show(n) {
       const g = STATE.days[n - 1];
       $("dd").textContent = n; $("de").textContent = g.e; $("dt").textContent = g.t; $("dp").textContent = g.p;
+      const im = $("di"), au = $("da");
+      au.pause();
+      if (g.img) { im.src = g.img; im.alt = g.alt || ""; im.hidden = false; } else { im.hidden = true; im.removeAttribute("src"); }
+      if (g.audio) { au.src = g.audio; au.hidden = false; } else { au.hidden = true; au.removeAttribute("src"); }
       const a = $("dl");
       if (g.l && /^https:\/\//i.test(g.l)) { a.href = g.l; a.textContent = g.ll || "Abrir enlace"; a.hidden = false; } else a.hidden = true;
       setTimeout(() => { if (!dlg.open) dlg.showModal(); render(); }, 350);
     }
     $("dc").addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", () => $("da").pause());
     updateStatus(); render();
   </script>
 </body>
